@@ -1,68 +1,50 @@
+*English* | [简体中文](README_zhcn.md) | [繁體中文](README_zhtw.md)
+
 # dsh-rewind
 
-Claude Code-style `/rewind` for DSH Web, with git-aware file restore and vault recovery.
+Claude Code-style `/rewind` conversation rewind for DSH Web, maintained as a fork of [LJH-dot/dsh-rewind](https://github.com/LJH-dot/dsh-rewind) and updated for DSH 0.3.0-rc.4. This fork disables file restore and vault recovery and keeps only conversation rewind.
 
-## Install
+## What it does
 
-```bash
-dsh plugin --profile web add dsh-rewind --registry https://registry.npmjs.org/
+- Registers the host commands `/rewind` and `/unrewind`.
+- `/rewind` without arguments lists up to 20 rewindable user messages, newest first. `/rewind <n>` rewinds to before the n-th message: that message and everything after it leave the model-visible surface, and the original text is filled back into the composer.
+- A rewind appends an empty-content `user/message` placeholder with a `replace` surface operation, so the model context never sees rewind markers.
+- The host projection `rewindAnchors` exposes the visible rewind anchors plus the node keys of shadowed chat rows; the client hides those rows in the chat flow.
+- When a turn fails because of orphan `tool` messages left by a mid-turn rewind, the plugin repairs them automatically.
+- File snapshots, file restore, and vault recovery are disabled in this fork: `/unrewind` returns a disabled notice, `--code` is rejected, and `/rewind <n> --conversation` is the only supported form.
+
+## Requirements
+
+- DSH 0.3.0-rc.4 or newer in the 0.3.x line.
+
+## Usage
+
+Install and enable the bundle, then type `/rewind` in the composer. A popup lists the latest user messages; picking one runs `/rewind <n>`. You can also type `/rewind <n>` directly, optionally followed by `--conversation`.
+
+## Configuration
+
+The plugin has no configuration items.
+
+## Install from source
+
+Place the repository in a local directory, for example `D:\00FOL\dsh-rewind`, then install it as a link in the DSH desktop profile with plugin_manager:
+
+```text
+install_bundle target=link:D:/00FOL/dsh-rewind
 ```
 
-Restart DSH Web afterwards.
-
-## Commands
-
-### `/rewind`
-
-- Bare `/rewind` + Enter opens a popup listing the latest user messages; pick one to rewind.
-- `/rewind <n>` rewinds directly. `1` is the latest user message.
-- Rewind means: restore to **before** that user message was sent. The selected message is removed from the conversation and its original text is put back into the composer.
-
-Scopes:
-
-| Command | Conversation | Files |
-|---|---|---|
-| `/rewind <n>` | reverted | reverted |
-| `/rewind <n> --conversation` | reverted | untouched |
-| `/rewind <n> --code` | untouched | reverted |
-
-### `/unrewind`
-
-Pure bare command (no arguments). It undoes the latest `/rewind` and hard-overwrites the conversation from that rewind's vault backup. The recovery anchor is displayed as the original user prompt, not as a special marker.
-
-## File restore
-
-- A git snapshot (`HEAD` + uncommitted changes via `git stash create`) is taken before every real user message.
-- `/rewind` restores files to that snapshot with `git reset --hard` + `git stash apply`.
-- If a workspace is not a git repository (or has no commits yet), the plugin automatically runs:
-
-  ```bash
-  git init
-  git add -A
-  git -c user.name=dsh-rewind -c user.email=dsh-rewind@local commit --allow-empty -m "dsh-rewind baseline"
-  ```
-
-  before taking the first snapshot. Existing git repositories are never touched.
-
-### Limitations
-
-- Snapshots are keyed by user message, not by individual tool call.
-- The whole repository working tree is restored, including changes made outside DSH tools.
-- The snapshot does not include untracked files; newly created untracked files may remain after a rewind.
-- The workspace must be a git repository with at least one commit for file restore to work. The automatic baseline setup covers this for normal workspaces.
-
-## Model context
-
-Rewind/unrewind cutover nodes are empty-content `assistant/message` replacement events. DSH's `deriveEventMessage` skips empty assistant messages, so no `/rewind`, `/unrewind`, vault-path, or marker text ever enters the model context.
+You can also install it from GitHub with the spec `github:VZqwq/dsh-rewind`.
 
 ## Development
 
-```bash
-cd <plugin-source-dir>
-dsh plugin --profile web remove dsh-rewind
-dsh plugin --profile web add file:<plugin-source-dir>
+Check the host module syntax and run the projection unit test:
+
+```console
+node --check lib/index.js
+node --check lib/client.js
+node test/projection.test.mjs
 ```
 
 ## License
 
-MIT
+MIT. Based on [LJH-dot/dsh-rewind](https://github.com/LJH-dot/dsh-rewind).

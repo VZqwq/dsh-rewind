@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Rewind",
+    "description": "Claude Code-style /rewind for DSH Web. Type /rewind to pick an earlier user prompt and rewind the conversation to before that message; the chosen message is removed from the conversation and its text is filled back into the composer. File restore and vault recovery are disabled in this fork."
+  }
+}

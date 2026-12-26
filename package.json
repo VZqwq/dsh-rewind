@@ -1,41 +1,62 @@
 {
   "name": "dsh-rewind",
-  "version": "0.11.13",
-  "description": "Claude Code-style /rewind for DSH, with git-aware restore and vault recovery.",
+  "version": "0.12.0",
+  "description": "Claude Code-style /rewind for DSH Web, modernized for DSH 0.3.0-rc.4",
   "type": "module",
   "main": "lib/index.js",
-  "files": [
-    "lib",
-    "cordis.patch.yml"
-  ],
   "license": "MIT",
+  "author": "LJH-dot, VZqwq",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/LJH-dot/dsh-rewind.git"
+    "url": "git+https://github.com/VZqwq/dsh-rewind.git"
   },
-  "peerDependencies": {
-    "@deepseek-ai/cordis": ">=4.0.1",
-    "react": "^18.2.0",
-    "@deepseek-ai/dsh-client-runtime": ">=0.1.0-rc.6",
-    "@deepseek-ai/dsh-client-ui-commands": ">=0.1.0-rc.6",
-    "@deepseek-ai/dsh-client-ui-conversation": ">=0.1.0-rc.6"
+  "homepage": "https://github.com/VZqwq/dsh-rewind#readme",
+  "bugs": {
+    "url": "https://github.com/VZqwq/dsh-rewind/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "cordis",
+    "plugin",
+    "rewind"
+  ],
+  "icon": "./icon.svg",
+  "engines": {
+    "dsh": "^0.3.0-rc.4"
   },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     },
     "client": {
+      "platform": "web",
       "inject": [
-        "@deepseek-ai/dsh-client-runtime",
         "@deepseek-ai/dsh-client-ui-commands",
         "@deepseek-ai/dsh-client-ui-conversation"
-      ],
-      "platform": "web"
+      ]
     }
   },
   "exports": {
     ".": "./lib/index.js",
     "./client": "./lib/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
     "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "test/projection.test.mjs",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "README_zhcn.md",
+    "README_zhtw.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node test/projection.test.mjs"
   }
 }
