@@ -5,7 +5,10 @@
   "type": "module",
   "main": "lib/index.js",
   "license": "MIT",
-  "author": "LJH-dot, VZqwq",
+  "author": "VZqwq",
+  "contributors": [
+    "LJH-dot"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/VZqwq/dsh-rewind.git"
